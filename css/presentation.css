@@ -750,3 +750,20 @@ body.is-home .gp-pbar { display: none; }
 .gp-grid .gp-fig figcaption { flex-wrap: wrap; min-width: 0; }
 .gp-grid .gp-fig figcaption span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .gp-pbar .gp-step__btn { white-space: nowrap; font-size: .86rem; padding: 0 .6rem; } }
+
+/* Update 4: square icon arrows; square caps buttons in the top bar (Navigation stays the only pill) */
+.gp-pbar .gp-step { gap: .4rem; }
+.gp-pbar .gp-step__btn { width: 42px; height: 42px; min-height: 42px; padding: 0; justify-content: center; border-radius: 0; }
+.gp-pbar .gp-step__btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gp-pbar .gp-step__btn > span[aria-hidden] { font-size: 1.5rem; line-height: 1; margin-top: -.12em; }
+.gp-bar__home, .gp-bar__menu, .gp-bar__pv b, .gp-bar__fb { text-transform: uppercase; letter-spacing: .06em; }
+.gp-bar__home, .gp-bar__pv, .gp-bar__fb { border-radius: 0; }
+.gp-bar__home, .gp-bar__menu, .gp-bar__fb { font-size: .86rem; }
+.gp-bar__pv b { font-size: .88rem; }
+@media (max-width: 640px) {
+  .gp-pbar .gp-step { position: static; padding: 0; background: none; border: 0; gap: .3rem; }
+  .gp-pbar .gp-step__btn { flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0; }
+  .gp-pbar .gp-step__btn > span[aria-hidden] { font-size: 1.3rem; }
+  .gp-main { padding-bottom: 0; }
+  .gp-bar__pv b, .gp-bar__fb { font-size: .78rem; letter-spacing: .04em; }
+}

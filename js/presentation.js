@@ -7,7 +7,7 @@
   const A = window.GP_ASSETS || {};
   const REVIEW = "https://rothintegratedmarketing.github.io/guggenheim-cre-client-review/";
   const SITE = /github\.io$/.test(location.hostname) ? REVIEW : "./";
-  const FEEDBACK_TO = ""; // left blank: the client's email app opens with an empty recipient line
+  const FEEDBACK_TO = ""; // set at publish time from the FEEDBACK_EMAIL environment variable (tools/publish_presentation.sh)
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = {
@@ -376,7 +376,7 @@
         <div class="gp-fb__summary" id="fbSummary"></div>
         <div class="gp-btns"><button class="gp-btn gp-btn--blue" id="fbEmail">Send by Email ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" id="fbCopy">Copy Feedback</button><button class="gp-btn gp-btn--ghost-dk" id="fbSave">Download Feedback</button></div>
         <p class="gp-fb__state" id="fbState"><i aria-hidden="true"></i><span>Saved on this device. Not sent yet.</span></p>
-        <p class="gp-note">Send by Email opens your email app with everything filled in. Your feedback is submitted only when you send that email.</p>
+        <p class="gp-note">Send by Email opens your email app with everything filled in${FEEDBACK_TO ? `, addressed to ${FEEDBACK_TO}` : ""}. Your feedback is submitted only when you send that email.</p>
       </div>
     </div></section>
     <section class="gp-sec"><div class="gp-wrap">
