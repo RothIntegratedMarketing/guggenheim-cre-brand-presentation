@@ -7,7 +7,7 @@
   const A = window.GP_ASSETS || {};
   const REVIEW = "https://rothintegratedmarketing.github.io/guggenheim-cre-client-review/";
   const SITE = /github\.io$/.test(location.hostname) ? REVIEW : "./";
-  const FEEDBACK_TO = ""; // set at publish time from the FEEDBACK_EMAIL environment variable (tools/publish_presentation.sh)
+  const FEEDBACK_TO = (window.FEEDBACK_CONFIG || {}).fallbackEmail || ""; // email draft fallback, set at publish time (js/feedback-config.js)
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = {
@@ -16,6 +16,8 @@
   };
   const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=78`;
   const ARROW = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  // spam honeypot: hidden from people, filled in only by bots (Web3Forms rejects those submissions)
+  const HONEY = (id) => `<label class="gp-hp" aria-hidden="true">Leave this box unchecked <input type="checkbox" id="${id}" tabindex="-1" autocomplete="off"></label>`;
 
   /* ---------- Color directions ---------- */
   const D = [
@@ -369,14 +371,14 @@
         <div class="gp-fb__types" role="radiogroup" aria-label="Preferred typography">${[...TYPES, { id: "undecided", num: "", name: "Undecided", faces: "Show me more combinations" }].map((t) => `<label class="gp-fb__type"><input type="radio" name="fbType" value="${t.id}"${st.type === t.id ? " checked" : ""}><span><b>${t.num ? t.num + " " : ""}${t.name}</b><em>${t.faces}</em></span></label>`).join("")}</div>
       </div>
       <div class="gp-fb__block gp-reveal"><p class="gp-kicker">03 &nbsp; Comments</p>
-        <label class="gp-field"><span>Your name (optional)</span><input type="text" id="fbName" autocomplete="name" value="${(st.name || "").replace(/"/g, "&quot;")}"></label>
-        <label class="gp-field"><span>Additional comments</span><textarea id="fbNote" rows="5" placeholder="Combinations to explore, colors to adjust, applications to see next">${(st.note || "").replace(/</g, "&lt;")}</textarea></label>
+        <label class="gp-field"><span>Your name</span><input type="text" id="fbName" autocomplete="name" maxlength="100" value="${(st.name || "").replace(/"/g, "&quot;")}"></label>${HONEY("fbBot")}
+        <label class="gp-field"><span>Additional comments</span><textarea id="fbNote" rows="5" maxlength="3000" placeholder="Combinations to explore, colors to adjust, applications to see next">${(st.note || "").replace(/</g, "&lt;")}</textarea></label>
       </div>
       <div class="gp-fb__block gp-fb__send gp-reveal">
         <div class="gp-fb__summary" id="fbSummary"></div>
-        <div class="gp-btns"><button class="gp-btn gp-btn--blue" id="fbEmail">Send by Email ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" id="fbCopy">Copy Feedback</button><button class="gp-btn gp-btn--ghost-dk" id="fbSave">Download Feedback</button></div>
-        <p class="gp-fb__state" id="fbState"><i aria-hidden="true"></i><span>Saved on this device. Not sent yet.</span></p>
-        <p class="gp-note">Send by Email opens your email app with everything filled in${FEEDBACK_TO ? `, addressed to ${FEEDBACK_TO}` : ""}. Your feedback is submitted only when you send that email.</p>
+        <div class="gp-btns"><button class="gp-btn gp-btn--blue gp-fbm__submit" id="fbSubmit">Submit Feedback ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" id="fbCopy">Copy Feedback</button><button class="gp-btn gp-btn--ghost-dk" id="fbSave">Download Feedback</button></div>
+        <p class="gp-fb__state" id="fbState" role="status" hidden><i aria-hidden="true"></i><span></span></p>
+        <p class="gp-note">Submit Feedback sends your name, color direction ratings, typography choice and comments to the project team in one message. You can submit again at any time to add to it.</p>
       </div>
     </div></section>
     <section class="gp-sec"><div class="gp-wrap">
@@ -578,12 +580,44 @@
     const fb = store.get("fb", {}); const t = TYPES.find((x) => x.id === fb.type);
     $("#fbSummary").innerHTML = `<p class="gp-kicker">Your Selection</p><p><b>${pref.length ? pref.map((d) => d.name).join(", ") : "No preferred color direction yet"}</b></p><p>${t ? t.num + " " + t.name : fb.type === "undecided" ? "Typography undecided" : "No typography selected yet"}</p>`;
   }
+  // consolidated feedback: reviewer, every rated direction with its rating and notes, typography, comments
+  const RATE_L = { preferred: "Preferred", consider: "Consider", no: "Not for Us" };
+  function fbFields() {
+    const all = dirFb(), fb = store.get("fb", {}), f = {};
+    const rated = D.filter((d) => (all[d.id] || {}).rate || ((all[d.id] || {}).note || "").trim());
+    if (!rated.length) f["Color directions"] = "None rated";
+    rated.forEach((d) => { const x = all[d.id], n = (x.note || "").trim(); f[`Direction ${d.num} ${d.name}`] = `${RATE_L[x.rate] || "No rating"}${n ? "\nNotes: " + n : ""}`; });
+    const t = TYPES.find((x) => x.id === fb.type);
+    f["Typography"] = t ? `${t.num} ${t.name} (${t.faces})` : fb.type === "undecided" ? "Undecided" : "Not selected";
+    f["Comments"] = (fb.note || "").trim() || "None";
+    return f;
+  }
+  const THANKS = "Thank you! Your feedback has been submitted.";
+  // returns { ok } | { fallback } | { error, field }
+  async function submitFeedback(btn, bot) {
+    const fb = store.get("fb", {}), name = (fb.name || "").trim(), all = dirFb();
+    if (!name) return { error: "Please enter your name before submitting.", field: "name" };
+    const any = D.some((d) => (all[d.id] || {}).rate || ((all[d.id] || {}).note || "").trim()) || (fb.note || "").trim() || fb.type;
+    if (!any) return { error: "Please rate at least one color direction or add a comment before submitting." };
+    if (!(window.FeedbackSend && FeedbackSend.isConfigured())) {
+      location.href = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Guggenheim brand presentation feedback from " + name)}&body=${encodeURIComponent(text())}`;
+      return { fallback: true };
+    }
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Submitting...";
+    const r = await FeedbackSend.sendFeedback(name, fbFields(), { botcheck: bot && bot.checked });
+    btn.disabled = false; btn.innerHTML = label;
+    if (r.ok) { store.set("fbSent", new Date().toISOString()); return { ok: true }; }
+    return { error: r.reason === "too-soon" ? "Your feedback was just submitted. Please wait a few seconds before submitting again." : r.reason === "network" ? "Your feedback could not be submitted. Please check your internet connection and try again. Your answers are still here." : "Your feedback could not be submitted. Please try again in a moment. Your answers are still here." };
+  }
+  const FALLBACK = "Your email app has opened with your feedback filled in. Press Send there to submit it.";
   document.addEventListener("click", async (e) => {
-    if (e.target.closest("#fbEmail")) {
-      saveFb(); const body = text();
-      location.href = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Guggenheim brand exploration feedback")}&body=${encodeURIComponent(body)}`;
-      toast("Opening your email app. Your feedback is submitted when you send that email.");
-      $("#fbState span").textContent = "Email drafted in your email app. Submitted only once you send it there.";
+    const sb = e.target.closest("#fbSubmit");
+    if (sb) {
+      saveFb(); const r = await submitFeedback(sb, $("#fbBot")), st = $("#fbState");
+      st.hidden = false; st.className = "gp-fb__state" + (r.ok ? " is-ok" : r.error ? " is-err" : "");
+      $("span", st).textContent = r.ok ? THANKS : r.error || FALLBACK;
+      if (r.field === "name") $("#fbName").focus();
+      if (r.ok) toast(THANKS);
     }
     if (e.target.closest("#fbCopy")) { saveFb(); const ok = await copyText(text()); toast(ok ? "Feedback copied. Paste it into an email or message." : "Copy is not available in this browser. Use Download as Text."); }
     if (e.target.closest("#fbSave")) {
@@ -596,15 +630,20 @@
   /* ---------- Feedback modal ---------- */
   const fbm = $("#gpFbm"); let fbmLast = null;
   const RATES = [["preferred", "Preferred"], ["consider", "Consider"], ["no", "Not for Us"]];
-  function fbmOpen() {
-    const c = CH.find((x) => x.id === cur) || {}, d = c.dir, all = dirFb();
+  const nameField = () => `<label class="gp-field"><span>Your name</span><input type="text" id="mfName" autocomplete="name" maxlength="100" value="${(store.get("fb", {}).name || "").replace(/"/g, "&quot;")}"></label>${HONEY("mfBot")}`;
+  function fbmOpen(showAll) {
+    const c = CH.find((x) => x.id === cur) || {}, d = showAll === true ? null : c.dir, all = dirFb();
+    $("#gpFbmMsg").hidden = true; $("#gpFbmSubmit").hidden = false; $("#gpFbmFinish").hidden = true; $("#gpFbmAll").hidden = !d;
     if (d) {
+      const others = D.filter((x) => x.id !== d.id && (all[x.id] || {}).rate).length;
       const f = all[d.id] || {};
       $("#gpFbmTitle").textContent = `Feedback: ${d.num} ${d.name}`;
       $("#gpFbmBody").innerHTML = `<div class="gp-fbm__dir" data-dir="${d.id}">${strip(d.sw)}
         <p class="gp-fbm__q">How does ${d.name} feel for Guggenheim?</p>
         <div class="gp-rate" role="group" aria-label="Rate ${d.name}">${RATES.map(([v, l]) => `<button data-rate="${v}" aria-pressed="${f.rate === v}">${l}</button>`).join("")}</div>
-        <label class="gp-field"><span>Notes on this direction (optional)</span><textarea rows="4" data-note placeholder="What works, what you would change">${f.note ? f.note.replace(/</g, "&lt;") : ""}</textarea></label></div>`;
+        <label class="gp-field"><span>Notes on this direction (optional)</span><textarea rows="4" data-note maxlength="3000" placeholder="What works, what you would change">${f.note ? f.note.replace(/</g, "&lt;") : ""}</textarea></label>
+        ${nameField()}
+        ${others ? `<p class="gp-fbm__also">Your submission also includes your ratings for ${others} other direction${others > 1 ? "s" : ""}.</p>` : ""}</div>`;
     } else {
       const fb = store.get("fb", {});
       $("#gpFbmTitle").textContent = "Give Feedback";
@@ -613,19 +652,30 @@
           <div class="gp-rate gp-rate--sm" role="group" aria-label="Rate ${x.name}">${RATES.map(([v, l]) => `<button data-rate="${v}" aria-pressed="${(all[x.id] || {}).rate === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
         <p class="gp-fbm__q">Typography</p>
         <div class="gp-fb__types gp-fbm__types" role="radiogroup" aria-label="Preferred typography">${[...TYPES, { id: "undecided", num: "", name: "Undecided", faces: "Show me more combinations" }].map((t) => `<label class="gp-fb__type"><input type="radio" name="mfType" value="${t.id}"${fb.type === t.id ? " checked" : ""}><span><b>${t.num ? t.num + " " : ""}${t.name}</b><em>${t.faces}</em></span></label>`).join("")}</div>
-        <label class="gp-field"><span>Comments (optional)</span><textarea id="mfNote" rows="3">${(fb.note || "").replace(/</g, "&lt;")}</textarea></label>`;
+        <label class="gp-field"><span>Comments (optional)</span><textarea id="mfNote" rows="3" maxlength="3000">${(fb.note || "").replace(/</g, "&lt;")}</textarea></label>
+        ${nameField()}`;
     }
     fbmLast = document.activeElement; fbm.hidden = false; document.body.classList.add("is-lock");
     $("#gpFbmClose").focus();
   }
   function fbmClose() { fbm.hidden = true; document.body.classList.remove("is-lock"); if (cur === "feedback") syncFeedback(); if (fbmLast) fbmLast.focus(); }
-  const fbmSave = () => { const fb = store.get("fb", {}); store.set("fb", { ...fb, type: ($("[name=mfType]:checked") || {}).value || fb.type || "", note: $("#mfNote") ? $("#mfNote").value : fb.note }); };
-  $("#gpFbBtn").addEventListener("click", fbmOpen);
+  const fbmSave = () => { const fb = store.get("fb", {}); store.set("fb", { ...fb, type: ($("[name=mfType]:checked") || {}).value || fb.type || "", note: $("#mfNote") ? $("#mfNote").value : fb.note, name: $("#mfName") ? $("#mfName").value : fb.name }); };
+  $("#gpFbBtn").addEventListener("click", () => fbmOpen());
   $("#gpFbmClose").addEventListener("click", fbmClose);
-  $("#gpFbmDone").addEventListener("click", () => { toast("Feedback saved on this device. Not sent yet."); fbmClose(); });
-  $("#gpFbmReview").addEventListener("click", () => fbmClose());
+  $("#gpFbmFinish").addEventListener("click", fbmClose);
+  $("#gpFbmAll").addEventListener("click", () => { fbmSave(); fbmOpen(true); });
+  $("#gpFbmSubmit").addEventListener("click", async (e) => {
+    fbmSave(); const r = await submitFeedback(e.currentTarget, $("#mfBot")), msg = $("#gpFbmMsg");
+    if (r.ok) {
+      $("#gpFbmBody").innerHTML = `<div class="gp-fbm__done"><i aria-hidden="true">&#10003;</i><p>${THANKS}</p></div>`;
+      msg.hidden = true; $("#gpFbmSubmit").hidden = true; $("#gpFbmAll").hidden = true; $("#gpFbmFinish").hidden = false; $("#gpFbmFinish").focus();
+      return;
+    }
+    msg.hidden = false; msg.classList.toggle("is-info", !r.error); msg.textContent = r.error || FALLBACK;
+    if (r.field === "name") $("#mfName").focus();
+  });
   fbm.addEventListener("click", (e) => { if (e.target === fbm) fbmClose(); });
-  fbm.addEventListener("input", (e) => { if (e.target.matches("#mfNote, [name=mfType]")) fbmSave(); });
+  fbm.addEventListener("input", (e) => { if (e.target.matches("#mfNote, #mfName, [name=mfType]")) fbmSave(); });
   fbm.addEventListener("change", (e) => { if (e.target.matches("[name=mfType]")) fbmSave(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !fbm.hidden) fbmClose(); });
 
