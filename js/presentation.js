@@ -645,6 +645,7 @@
   function lbClose() { lb.hidden = true; lbImg.src = ""; document.body.classList.remove("is-lock"); if (lbLast) lbLast.focus(); }
   const lbStep = (n) => { lbI = (lbI + n + lbList.length) % lbList.length; lbShow(); };
   $("#gpLbClose").addEventListener("click", lbClose);
+  $("#gpLbX").addEventListener("click", lbClose);
   $("#gpLbPrev").addEventListener("click", () => lbStep(-1));
   $("#gpLbNext").addEventListener("click", () => lbStep(1));
   function toggleZoom(ev) {

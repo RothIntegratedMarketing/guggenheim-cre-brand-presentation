@@ -773,3 +773,13 @@ body.is-home .gp-pbar { display: none; }
   .gp-ov__bar button { height: 40px; flex: none; }
 }
 .gp-ov { grid-template-columns: minmax(0, 1fr); }
+
+/* Update 5: enlarged images always fit the window; X close at top right; Zoom scrolls with the mouse wheel */
+.gp-lb { --lbp: clamp(.75rem, 3vw, 2.5rem); }
+.gp-lb__stage { position: relative; display: block; min-height: 0; padding: 0; }
+.gp-lb__stage img { position: absolute; left: var(--lbp); top: var(--lbp); width: calc(100% - 2 * var(--lbp)); height: calc(100% - 2 * var(--lbp)); max-width: none; max-height: none; object-fit: contain; box-shadow: none; }
+.gp-lb.is-zoom .gp-lb__stage { overflow: auto; overscroll-behavior: contain; }
+.gp-lb.is-zoom .gp-lb__stage img { position: static; width: auto; height: auto; min-width: 100%; max-width: none; max-height: none; object-fit: initial; }
+.gp-lb__x { position: absolute; top: clamp(.6rem, 1.5vw, 1.1rem); right: clamp(.6rem, 1.5vw, 1.1rem); z-index: 2; width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .45); background: rgba(4, 10, 22, .78); color: #fff; font-size: 1.35rem; line-height: 1; transition: background .2s, border-color .2s; }
+.gp-lb__x:hover { background: #fff; border-color: #fff; color: var(--navy); }
+@media (max-width: 640px) { .gp-lb__x { width: 44px; height: 44px; font-size: 1.15rem; } }
