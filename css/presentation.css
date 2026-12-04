@@ -767,3 +767,9 @@ body.is-home .gp-pbar { display: none; }
   .gp-main { padding-bottom: 0; }
   .gp-bar__pv b, .gp-bar__fb { font-size: .78rem; letter-spacing: .04em; }
 }
+@media (max-width: 640px) {
+  .gp-ov__bar { gap: .75rem; padding: .45rem .75rem; }
+  .gp-ov__bar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+  .gp-ov__bar button { height: 40px; flex: none; }
+}
+.gp-ov { grid-template-columns: minmax(0, 1fr); }
