@@ -6,14 +6,16 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/tonal-blues/canva-p011",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/tonal-blues/canva-p012",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -22,6 +24,7 @@ window.GP_ASSETS = {
 "cat": "website",
 "title": "Website Applications",
 "src": "assets/presentation/tonal-blues/canva-p015",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -30,6 +33,7 @@ window.GP_ASSETS = {
 "cat": "brandboard",
 "title": "Brand Applications",
 "src": "assets/presentation/tonal-blues/canva-p016",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -280,16 +284,18 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/slate/canva-p020",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/slate/canva-p021",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "board",
@@ -530,30 +536,34 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/indigo/canva-p032",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/indigo/canva-p033",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 3",
 "src": "assets/presentation/indigo/canva-p034",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "canva",
 "cat": "website",
 "title": "Website Applications",
 "src": "assets/presentation/indigo/canva-p037",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -562,6 +572,7 @@ window.GP_ASSETS = {
 "cat": "brandboard",
 "title": "Brand Applications",
 "src": "assets/presentation/indigo/canva-p038",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -812,14 +823,16 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board",
 "src": "assets/presentation/atmos-indigo/canva-p043",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "canva",
 "cat": "website",
 "title": "Website Applications",
 "src": "assets/presentation/atmos-indigo/canva-p046",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -828,6 +841,7 @@ window.GP_ASSETS = {
 "cat": "brandboard",
 "title": "Brand Applications",
 "src": "assets/presentation/atmos-indigo/canva-p048",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -836,6 +850,7 @@ window.GP_ASSETS = {
 "cat": "brochures",
 "title": "Property Marketing Collateral",
 "src": "assets/presentation/atmos-indigo/canva-p049",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -1086,32 +1101,36 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/blue-gold/canva-p055",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/blue-gold/canva-p056",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 3",
 "src": "assets/presentation/blue-gold/canva-p057",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 4",
 "src": "assets/presentation/blue-gold/canva-p058",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "board",
@@ -1360,22 +1379,25 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/copper/canva-p066",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/copper/canva-p067",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "canva",
 "cat": "brandboard",
 "title": "Brand Applications",
 "src": "assets/presentation/copper/canva-p071",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -1642,22 +1664,25 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/brick/canva-p075",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/brick/canva-p076",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "canva",
 "cat": "brandboard",
 "title": "Brand Applications 1",
 "src": "assets/presentation/brick/canva-p081",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -1666,8 +1691,9 @@ window.GP_ASSETS = {
 "cat": "brandboard",
 "title": "Brand Applications 2",
 "src": "assets/presentation/brick/canva-ntd",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "board",
@@ -1916,22 +1942,25 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board 1",
 "src": "assets/presentation/teal/canva-p087",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "mood",
 "cat": "mood",
 "title": "Mood Board 2",
 "src": "assets/presentation/teal/canva-p089",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "canva",
 "cat": "brandboard",
 "title": "Brand Applications",
 "src": "assets/presentation/teal/canva-p088",
+"xl": 1,
 "w": 2600,
 "h": 2010
 },
@@ -2182,8 +2211,9 @@ window.GP_ASSETS = {
 "cat": "mood",
 "title": "Mood Board",
 "src": "assets/presentation/editorial/canva-p099",
-"w": 2600,
-"h": 2010
+"xl": 1,
+"w": 1999,
+"h": 1545
 },
 {
 "kind": "board",

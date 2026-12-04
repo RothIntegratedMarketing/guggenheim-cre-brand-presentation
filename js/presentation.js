@@ -107,16 +107,19 @@
   const dirOf = (pid) => D.find((d) => d.id === pid);
   // gallery registry for the lightbox
   const GAL = {}; let galN = 0;
+  // Full compositions (mood boards, Canva pages) are shown whole, sized to fit the viewport;
+  // everything else sits in a compact uniform grid. One lightbox sequence per gallery, in visual order.
+  const isFeat = (it) => it.kind === "mood" || it.kind === "canva";
   function gallery(list, opts = {}) {
-    const key = "g" + (++galN); GAL[key] = list;
-    const cls = opts.cls || "gp-grid";
-    return `<div class="${cls}">${list.map((it, i) => {
-      const r = Math.min(it.h / it.w, opts.max || 1.32);
-      return `<figure class="gp-fig${it.kind === "mood" ? " gp-fig--mood" : ""}"><button class="gp-zoom" data-g="${key}" data-i="${i}" aria-label="Enlarge ${it.title}">
-        <img src="${it.src}-760.jpg" loading="lazy" decoding="async" alt="${it.title}${it.dir ? ", " + it.dir : ""}" style="aspect-ratio:${(1 / r).toFixed(4)}"${it.h / it.w > 1.32 ? ' class="is-top"' : ""}>
+    const feat = opts.feat === false ? [] : list.filter(isFeat), rest = list.filter((it) => !feat.includes(it));
+    const all = [...feat, ...rest];
+    const key = "g" + (++galN); GAL[key] = all;
+    const fig = (it, i, big) => `<figure class="gp-fig${big ? " gp-fig--feat" : ""}"${big ? ` style="--r:${(it.w / it.h).toFixed(4)}"` : ""}><button class="gp-zoom" data-g="${key}" data-i="${i}" aria-label="Enlarge ${it.title}">
+        <img src="${it.src}-760.jpg" srcset="${it.src}-760.jpg 760w, ${it.src}-1800.jpg 1800w${it.xl ? `, ${it.src}-2600.jpg 2600w` : ""}" sizes="${big ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 640px) 50vw, 280px"}" loading="lazy" decoding="async" alt="${it.title}${it.dir ? ", " + it.dir : ""}"${big ? ` style="aspect-ratio:${(it.w / it.h).toFixed(4)}"` : (it.h / it.w > 1.32 ? ' class="is-top"' : "")}>
         <span class="gp-zoom__i" aria-hidden="true">+</span></button>
         ${opts.caps === false ? "" : `<figcaption>${it.title}${opts.dir && it.dir ? `<span>${it.dir}</span>` : ""}</figcaption>`}</figure>`;
-    }).join("")}</div>`;
+    return (feat.length ? `<div class="gp-moods">${feat.map((it, i) => fig(it, i, true)).join("")}</div>` : "")
+      + (rest.length ? `<div class="gp-grid">${rest.map((it, i) => fig(it, feat.length + i, false)).join("")}</div>` : "");
   }
   const head = (kicker, title, lede, cls = "") => `<header class="gp-head ${cls} gp-reveal">${kicker ? `<p class="gp-kicker">${kicker}</p>` : ""}<h2 class="gp-h2">${title}</h2>${lede ? `<p class="gp-lede">${lede}</p>` : ""}</header>`;
 
@@ -131,16 +134,27 @@
   CH.push({ id: "website", label: "Interactive Website Preview", group: "05 Interactive Website Preview", render: website });
   CH.push({ id: "feedback", label: "Client Feedback", group: "06 Client Feedback", render: feedback });
 
+  // Overview dashboard: every direction and section one click away
   function cover() {
-    return `<section class="gp-hero gp-hero--cover" data-tone="dark">
-      <img class="gp-hero__img" src="assets/photos/editorial/hero-glass-facade-2600.jpg" alt="" fetchpriority="high">
-      <div class="gp-hero__veil"></div>
-      <div class="gp-hero__in gp-wrap">
-        <p class="gp-kicker gp-rise">Prepared by Roth Integrated Marketing <span>|</span> December 2026</p>
-        <h1 class="gp-h1 gp-rise"><span>Brand Color &amp;</span><span>Typography Exploration</span></h1>
-        <p class="gp-hero__sub gp-rise">One established identity. Nine creative directions.</p>
-        <div class="gp-hero__cta gp-rise"><a class="gp-btn gp-btn--light" href="#foundation">Begin the Presentation ${ARROW}</a><button class="gp-btn gp-btn--ghost" data-open-menu>View Contents</button></div>
-        <div class="gp-cover__strip gp-rise" aria-hidden="true">${D.map((d) => `<a href="#d-${d.id}" tabindex="-1" title="${d.num} ${d.name}">${strip(d.sw)}</a>`).join("")}</div>
+    const secs = [["foundation", "01", "Brand Foundation", "Purpose, continuity and creative direction"],
+      ["applications", "03", "Visual Applications", "All applications, filtered by direction and type"],
+      ["typography", "04", "Typography Exploration", "Three systems and the side-by-side comparison"],
+      ["website", "05", "Interactive Website Preview", "Any color direction with any typography"],
+      ["feedback", "06", "Client Feedback", "Preferred colors, typography and comments"]];
+    return `<section class="gp-home" data-tone="dark">
+      <img class="gp-home__img" src="assets/photos/editorial/hero-glass-facade-2600.jpg" alt="" fetchpriority="high">
+      <div class="gp-home__veil"></div>
+      <div class="gp-wrap gp-home__in">
+        <header class="gp-home__head gp-rise">
+          <div><p class="gp-kicker">Prepared by Roth Integrated Marketing <span>|</span> December 2026</p>
+          <h1 class="gp-home__title">Brand Color &amp; Typography Exploration</h1></div>
+          <p class="gp-home__sub">One established identity. Nine creative directions. Select a direction to review its palette, mood boards and applications.</p>
+        </header>
+        <p class="gp-home__label gp-rise">02 &nbsp; Color Directions</p>
+        <div class="gp-home__grid gp-rise">${D.map((d) => `<a class="gp-dcard" href="#d-${d.id}" style="--d-acc:${d.spec.a[0]}">
+          <span class="gp-dcard__sw" aria-hidden="true">${d.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+          <span class="gp-dcard__t"><span class="gp-dcard__n">${d.num}</span><b>${d.name}</b><em>${d.tag}</em></span><span class="gp-dcard__go">${ARROW}</span></a>`).join("")}</div>
+        <nav class="gp-home__secs gp-rise" aria-label="Presentation sections">${secs.map(([id, n, l, s]) => `<a href="#${id}"><span>${n}</span><b>${l}</b><em>${s}</em></a>`).join("")}</nav>
       </div>
     </section>`;
   }
@@ -234,25 +248,29 @@
     const fb = store.get("dir", {})[d.id] || {};
     const vars = `--d-deep:${d.spec.p[0]};--d-rich:${d.spec.p[1]};--d-acc:${d.spec.a[0]};--d-acc2:${d.spec.a[1] || d.spec.s[d.spec.s.length - 1]};--d-paper:${d.spec.n[d.spec.n.length - 1]};--d-mist:${d.spec.n[0]};--d-acc-ink:${ink(d.spec.a[0])}`;
     return `<div class="gp-dir" style="${vars}">
-    <section class="gp-hero gp-hero--dir" data-tone="dark">
-      <img class="gp-hero__img" src="${photo(d.photo, 2200)}"${srcset(d.photo)} alt="${d.photo.alt}" loading="lazy">
-      <div class="gp-hero__veil gp-hero__veil--dir"></div>
-      <div class="gp-hero__in gp-wrap">
-        <p class="gp-kicker gp-rise">Color Direction ${d.num}</p>
-        <h1 class="gp-h1 gp-h1--dir gp-rise">${d.name.replace(" & ", " <span class='amp'>&amp;</span> ")}</h1>
-        <p class="gp-hero__tag gp-rise">${d.tag}</p>
-        <p class="gp-hero__desc gp-rise">${d.desc}</p>
-        <div class="gp-hero__pal gp-rise">${d.sw.map((c) => `<i style="background:${c}" title="${d.names[c] || c} ${c}"></i>`).join("")}</div>
+    <section class="gp-dban" data-tone="dark">
+      <img class="gp-dban__img" src="${photo(d.photo, 2200)}"${srcset(d.photo)} alt="${d.photo.alt}">
+      <div class="gp-dban__veil"></div>
+      <div class="gp-wrap gp-dban__in">
+        <div class="gp-rise"><p class="gp-kicker">Color Direction ${d.num} <span>of 09</span></p>
+        <h1 class="gp-dban__h">${d.name.replace(" & ", " <span class='amp'>&amp;</span> ")}</h1>
+        <p class="gp-dban__tag">${d.tag}</p></div>
+        <p class="gp-dban__desc gp-rise">${d.desc}</p>
       </div>
-      <a class="gp-hero__down" href="#d-${d.id}/palette" data-scroll="palette-${d.id}" aria-label="Scroll to the color palette">${ARROW}</a>
     </section>
     <nav class="gp-subnav" aria-label="${d.name} sections"><div class="gp-wrap">
-      ${[["palette", "Palette"], ["mood", "Mood Boards"], ["industry", "Industry Applications"], ["web", "Website"], ["brand", "Branding and Mockups"], ["preview", "Preview"], ["fb", "Feedback"]].map(([k, l]) => `<button data-scroll="${k}-${d.id}">${l}</button>`).join("")}
+      ${[["palette", "Palette"], ["mood", "Mood Boards"], ["industry", "Industry Applications"], ["web", "Website"], ["brand", "Branding and Mockups"], ["preview", "Preview"], ["fb", "Feedback"]].filter(([k]) => k !== "mood" || moods.length).map(([k, l]) => `<button data-scroll="${k}-${d.id}">${l}</button>`).join("")}
     </div></nav>
-    <section class="gp-sec gp-sec--dpaper" id="palette-${d.id}">
+    <section class="gp-sec gp-sec--dpaper gp-sec--first" id="palette-${d.id}">
       <div class="gp-wrap">
-        ${head(`Working Color System <span>|</span> ${d.sys}`, "Complete Color Palette", "Select a swatch to copy its hex value.")}
+        ${head(`Working Color System <span>|</span> ${d.sys}`, "Complete Color Palette", "Select a swatch to copy its hex value.", "gp-head--row")}
         <div class="gp-groups gp-reveal">${groups.map(([g, list]) => `<div class="gp-group gp-group--${g.toLowerCase()}" style="--n:${list.length}"><p class="gp-group__h">${g}</p><div class="gp-group__sw">${list.map((c) => swatchCard(d, c, g)).join("")}</div></div>`).join("")}</div>
+      </div>
+    </section>
+    ${moods.length ? `<section class="gp-sec gp-sec--ddeep gp-sec--mood" id="mood-${d.id}" data-tone="dark"><div class="gp-wrap">
+      ${head("Creative References", "Mood Boards", "Select any board to enlarge it.", "gp-head--row")}
+      ${gallery(moods)}</div></section>` : ""}
+    <section class="gp-sec gp-sec--dpaper gp-sec--use" id="usage-${d.id}"><div class="gp-wrap">
         <div class="gp-usage gp-reveal">
           <div><p class="gp-kicker">Primary Colors</p><p>Use these colors for dominant design elements, website interfaces, headlines, key messaging and prominent brand applications.</p></div>
           <div><p class="gp-kicker">Secondary Colors</p><p>Use complementary tones for backgrounds, supporting graphics, maps, property information and subtle accents that reinforce the primary brand identity.</p></div>
@@ -264,21 +282,17 @@
           <span style="flex:10;background:${d.spec.a[0]};color:${ink(d.spec.a[0])}">10%</span>
         </div>
         <blockquote class="gp-principle gp-reveal"><p class="gp-kicker">Application Principle</p><p>${d.rule}</p></blockquote>
-      </div>
-    </section>
-    ${moods.length ? `<section class="gp-sec gp-sec--ddeep" id="mood-${d.id}" data-tone="dark"><div class="gp-wrap">
-      ${head("Creative References", "Mood Boards", "Visual inspiration for the character of this direction. Select any board to enlarge it.")}
-      ${gallery(moods, { cls: "gp-moods", max: .8 })}</div></section>` : ""}
+    </div></section>
     <section class="gp-sec" id="industry-${d.id}"><div class="gp-wrap">
-      ${head("Commercial Real Estate", "Industry Applications", "Property brochures, site plans, trade area maps, leasing signage, marketing graphics and reports in this direction. Figures come from Guggenheim listing materials.")}
+      ${head("Commercial Real Estate", "Industry Applications", "Figures come from Guggenheim listing materials.", "gp-head--row")}
       ${gallery(industry)}</div></section>
     <section class="gp-sec gp-sec--dmist" id="web-${d.id}"><div class="gp-wrap">
-      ${head("Digital", "Website Applications", "The website prototype re-colored in this direction.")}
+      ${head("Digital", "Website Applications", "", "gp-head--row")}
       ${gallery(web)}
       <div class="gp-inline-cta gp-reveal"><a class="gp-btn gp-btn--dir" href="#website" data-preset="${d.id}">Preview the Website in ${d.name} ${ARROW}</a></div>
     </div></section>
     <section class="gp-sec" id="brand-${d.id}"><div class="gp-wrap">
-      ${head("Corporate Branding", "Branding and Marketing Mockups", "Stationery, signage, apparel, fleet and corporate gifts. Select any mockup to inspect it closely.")}
+      ${head("Corporate Branding", "Branding and Marketing Mockups", "Select any image to enlarge it.", "gp-head--row")}
       ${gallery(brand)}</div></section>
     <section class="gp-sec gp-sec--ddeep" id="preview-${d.id}" data-tone="dark"><div class="gp-wrap gp-split gp-split--center">
       <div class="gp-reveal"><p class="gp-kicker">Interactive Preview</p><h3 class="gp-h3">See ${d.name} live.</h3><p class="gp-body">Open the full website or the live brand applications in this direction, with any of the three typography systems.</p></div>
@@ -412,7 +426,7 @@
     <section class="gp-hero gp-hero--end" data-tone="dark">
       <img class="gp-hero__img" src="${U("1585231645197-67fdd27fcf21", 2200)}" alt="" loading="lazy"><div class="gp-hero__veil"></div>
       <div class="gp-hero__in gp-wrap"><p class="gp-kicker">Guggenheim Commercial Real Estate Group</p><h2 class="gp-h1 gp-h1--end"><span>Honor the Legacy.</span><span>Elevate the Experience.</span></h2>
-      <div class="gp-btns"><a class="gp-btn gp-btn--light" href="#cover">Return to the Beginning</a><button class="gp-btn gp-btn--ghost" data-open-menu>View Contents</button></div>
+      <div class="gp-btns"><a class="gp-btn gp-btn--light" href="#cover">Return to the Overview</a><button class="gp-btn gp-btn--ghost" data-open-menu>Open Navigation</button></div>
       <p class="gp-credits">Photography: Guggenheim listing photography; supplied architectural stock; Unsplash (Kenrick Baksh, Ryunosuke Kikuno, Gary Ellis, Étienne Beauregard-Riverin, DJ Johnson, Mark Tryapichnikov, Tasha Kostyuk, the blowup). Mood boards include third-party creative references for inspiration only. Prepared by Roth Integrated Marketing, December 2026.</p></div>
     </section>`;
   }
@@ -450,10 +464,20 @@
       requestAnimationFrame(() => { el.classList.add("is-on"); reveal(el); });
       const i = CH.indexOf(c);
       $("#gpProgress").style.width = ((i) / (CH.length - 1) * 100) + "%";
-      $("#gpNow").innerHTML = c.id === "cover" ? "" : `<span>${c.group}</span>${c.sub ? `<b>${c.label}</b>` : ""}`;
+      $("#gpNow").textContent = c.label;
+      document.body.classList.toggle("is-home", c.id === "cover");
       $$("#gpMenuList a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + c.id));
       document.title = (c.id === "cover" ? "" : c.label + " · ") + "Guggenheim · Brand Color & Typography Exploration";
-      $("#gpPrev").disabled = i === 0; $("#gpNext").disabled = i === CH.length - 1;
+      // labeled previous/next: directions cycle through the nine directions, other pages step through the sections
+      const ds = CH.filter((x) => x.dir), k = ds.indexOf(c);
+      stepT = c.dir ? [ds[(k + ds.length - 1) % ds.length], ds[(k + 1) % ds.length]] : [CH[i - 1], CH[i + 1]];
+      const kind = c.dir ? "Direction" : "Section";
+      [["#gpPrev", stepT[0], "Previous"], ["#gpNext", stepT[1], "Next"]].forEach(([sel, t, w]) => {
+        const b = $(sel); b.disabled = !t || t.id === "cover";
+        $("b", b).textContent = `${w} ${kind}`;
+        $("small", b).textContent = t && t.id !== "cover" ? (t.dir ? t.dir.num + " " + t.dir.name : t.label) : "";
+        b.setAttribute("aria-label", t && t.id !== "cover" ? `${w} ${kind.toLowerCase()}: ${t.label}` : `${w} ${kind.toLowerCase()}`);
+      });
       if (c.id === "applications" && !$("#apGrid").innerHTML) renderApps();
       if (c.id === "website") syncSite(true);
       if (c.id === "feedback") syncFeedback();
@@ -461,7 +485,8 @@
     }
     if (sub) { const t = document.getElementById(sub + "-" + (c.dir ? c.dir.id : "")); if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth" }), 60); }
   }
-  const step = (n) => { const i = CH.findIndex((c) => c.id === cur); const t = CH[i + n]; if (t) location.hash = t.id; };
+  let stepT = [];
+  const step = (n) => { const t = stepT[n < 0 ? 0 : 1]; if (t && t.id !== "cover") location.hash = t.id; };
   window.addEventListener("hashchange", () => go(location.hash));
   $("#gpPrev").addEventListener("click", () => step(-1));
   $("#gpNext").addEventListener("click", () => step(1));
@@ -595,7 +620,7 @@
     const it = lbList[lbI];
     lb.classList.remove("is-zoom"); $("#gpLbZoom").textContent = "Zoom";
     lbImg.classList.add("is-loading"); lbImg.src = it.src + "-760.jpg";
-    const hi = new Image(); hi.onload = () => { if (lbList[lbI] === it) { lbImg.src = hi.src; lbImg.classList.remove("is-loading"); } }; hi.src = it.src + "-1800.jpg";
+    const hi = new Image(); hi.onload = () => { if (lbList[lbI] === it) { lbImg.src = hi.src; lbImg.classList.remove("is-loading"); } }; hi.src = it.src + (it.xl && (window.innerWidth * (window.devicePixelRatio || 1) > 1800 || lb.classList.contains("is-zoom")) ? "-2600.jpg" : "-1800.jpg");
     lbImg.alt = it.title; $("#gpLbTitle").textContent = it.title; $("#gpLbMeta").textContent = it.dir || "";
     $("#gpLbCount").textContent = `${lbI + 1} / ${lbList.length}`;
     $("#gpLbPrev").disabled = lbList.length < 2; $("#gpLbNext").disabled = lbList.length < 2;
@@ -610,6 +635,8 @@
     const on = !lb.classList.contains("is-zoom");
     const r = lbImg.getBoundingClientRect(); const fx = ev ? (ev.clientX - r.left) / r.width : .5, fy = ev ? (ev.clientY - r.top) / r.height : .5;
     lb.classList.toggle("is-zoom", on); $("#gpLbZoom").textContent = on ? "Fit to Screen" : "Zoom";
+    const it = lbList[lbI];
+    if (on && it && it.xl && !/-2600\.jpg$/.test(lbImg.src)) { const hi = new Image(); hi.onload = () => { if (lbList[lbI] === it) lbImg.src = hi.src; }; hi.src = it.src + "-2600.jpg"; }
     if (on) requestAnimationFrame(() => { lbStage.scrollLeft = fx * lbStage.scrollWidth - lbStage.clientWidth / 2; lbStage.scrollTop = fy * lbStage.scrollHeight - lbStage.clientHeight / 2; });
   }
   $("#gpLbZoom").addEventListener("click", () => toggleZoom());

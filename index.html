@@ -10,29 +10,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap">
-  <link rel="stylesheet" href="css/presentation.css?v=1">
+  <link rel="stylesheet" href="css/presentation.css?v=2">
 </head>
 <body>
   <a class="gp-skip" href="#gp-main">Skip to content</a>
   <header class="gp-bar" id="gpBar">
-    <a class="gp-bar__logo" href="#cover" aria-label="Guggenheim Commercial Real Estate Group, presentation start">
+    <a class="gp-bar__logo" href="#cover" aria-label="Guggenheim Commercial Real Estate Group, overview">
       <img class="gp-logo gp-logo--rev" src="assets/brand/hires-horizontal-reversed.png" alt="Guggenheim Commercial Real Estate Group" width="1200" height="300">
       <img class="gp-logo gp-logo--pos" src="assets/brand/hires-horizontal-positive.png" alt="" width="1200" height="300" aria-hidden="true">
     </a>
-    <div class="gp-bar__now" id="gpNow" aria-live="polite"></div>
-    <button class="gp-bar__menu" id="gpMenuBtn" aria-expanded="false" aria-controls="gpMenu"><span>Contents</span><i aria-hidden="true"></i></button>
+    <div class="gp-bar__now visually-hidden" id="gpNow" aria-live="polite"></div>
+    <div class="gp-bar__nav">
+      <a class="gp-bar__home" href="#cover"><i aria-hidden="true"></i><span>Overview</span></a>
+      <button class="gp-bar__menu" id="gpMenuBtn" aria-expanded="false" aria-controls="gpMenu"><span>Navigation</span><i aria-hidden="true"></i></button>
+    </div>
     <div class="gp-bar__progress" aria-hidden="true"><i id="gpProgress"></i></div>
   </header>
 
-  <nav class="gp-menu" id="gpMenu" aria-label="Presentation contents" hidden>
+  <nav class="gp-menu" id="gpMenu" aria-label="Presentation navigation" hidden>
     <div class="gp-menu__inner" id="gpMenuList"></div>
   </nav>
 
   <main id="gp-main" class="gp-main" tabindex="-1"></main>
 
   <div class="gp-step" aria-label="Presentation navigation">
-    <button class="gp-step__btn" id="gpPrev" aria-label="Previous section">&#8592;</button>
-    <button class="gp-step__btn" id="gpNext" aria-label="Next section">&#8594;</button>
+    <button class="gp-step__btn gp-step__btn--prev" id="gpPrev"><span aria-hidden="true">&#8592;</span><span class="gp-step__t"><b>Previous</b><small></small></span></button>
+    <button class="gp-step__btn gp-step__btn--next" id="gpNext"><span class="gp-step__t"><b>Next</b><small></small></span><span aria-hidden="true">&#8594;</span></button>
   </div>
 
   <div class="gp-lb" id="gpLb" role="dialog" aria-modal="true" aria-label="Enlarged image" hidden>
@@ -56,7 +59,7 @@
 
   <div class="gp-toast" id="gpToast" role="status" aria-live="polite"></div>
 
-  <script src="js/presentation-data.js?v=1"></script>
-  <script src="js/presentation.js?v=1"></script>
+  <script src="js/presentation-data.js?v=2"></script>
+  <script src="js/presentation.js?v=2"></script>
 </body>
 </html>
