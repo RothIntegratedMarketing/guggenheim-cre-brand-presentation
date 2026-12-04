@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guggenheim · Live Brand Applications</title>
+  <title>Guggenheim · Brand Preview</title>
   <meta name="robots" content="noindex, nofollow">
   <!-- Live application studio for the brand presentation. Built on the client presentation engine
        (present.html + js/brand.js, unchanged); this page only loads the approved Revision 16 faces
@@ -18,19 +18,37 @@
     [data-type="modern"] { --font-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; }
     body.pv { background: #EEF0F3; }
     .pv-top { padding-top: 16px; }
+    /* Brand Preview: prominent, plainly labeled color and type controls */
+    .pv-top { align-items: flex-start; gap: 14px 40px; }
+    .pv-hint { flex-basis: 100%; order: 9; margin: 0; font: 400 15px/1.4 Inter, "Helvetica Neue", Arial, sans-serif; color: #3D434B; }
+    .pv-lab { font: 700 15px/1.2 Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: normal; text-transform: none; color: #15171A; margin-bottom: 10px; }
+    .pv-lab b { font-weight: 500; color: #0071CE; }
+    .pv-color { gap: 6px; }
+    .pv-color button { padding: 8px 9px 9px; border: 1.5px solid #D5D9DF; background: #fff; gap: 7px; border-radius: 4px; }
+    .pv-color button span { font-size: 13px; font-weight: 700; letter-spacing: normal; color: #3D434B; }
+    .pv-color button i { height: 14px; }
+    .pv-color button i b { width: 12px; height: 14px; }
+    .pv-color button[aria-pressed="true"] { border-color: #0071CE; box-shadow: 0 0 0 2px #0071CE; }
+    .pv-type button { padding: 11px 16px; border: 1.5px solid #C9CCD1; border-radius: 4px; background: #fff; font-size: 14px; font-weight: 700; letter-spacing: normal; text-transform: none; color: #15171A; }
+    .pv-type button[aria-pressed="true"] { background: #0071CE; border-color: #0071CE; color: #fff; }
+    .pv-type button[aria-pressed="true"] span { color: rgba(255,255,255,.75); }
+    .pv-now { font-size: 14px; letter-spacing: normal; text-transform: none; }
+    .pv-index button { min-width: 38px; height: 36px; font-size: 13px; font-weight: 700; }
+    .pv-arrow { width: 48px; height: 48px; }
   </style>
 </head>
 <body class="pv">
   <header class="pv-top">
     <img class="pv-logo" src="assets/brand/hires-horizontal-positive.png" alt="Guggenheim Commercial Real Estate Group">
     <div class="pv-ctl">
-      <div class="pv-lab">Color direction <b id="pvColorName"></b></div>
+      <div class="pv-lab">1. Choose a Color Direction <b id="pvColorName"></b></div>
       <div class="pv-color" id="pvColor" role="group" aria-label="Color direction"></div>
     </div>
     <div class="pv-ctl">
-      <div class="pv-lab">Typography</div>
+      <div class="pv-lab">2. Choose Fonts</div>
       <div class="pv-type" id="pvType" role="group" aria-label="Typography"></div>
     </div>
+    <p class="pv-hint">The same marketing material updates instantly. Use the arrows at the bottom to move between brochures, signage, site plans, maps, business cards and more.</p>
   </header>
   <main class="pv-stage" id="pvStage"></main>
   <footer class="pv-foot">

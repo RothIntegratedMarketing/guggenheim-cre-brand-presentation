@@ -121,17 +121,20 @@
     return (feat.length ? `<div class="gp-moods">${feat.map((it, i) => fig(it, i, true)).join("")}</div>` : "")
       + (rest.length ? `<div class="gp-grid">${rest.map((it, i) => fig(it, feat.length + i, false)).join("")}</div>` : "");
   }
+  const band = (title, sub = "", act = "", img = "") => `<section class="gp-band gp-band--page" data-tone="dark">${img}
+      <div class="gp-wrap gp-band__in gp-band__row"><div><h1 class="gp-ptitle">${title}</h1>${sub ? `<p class="gp-band__sub">${sub}</p>` : ""}</div>${act ? `<div class="gp-band__act">${act}</div>` : ""}</div></section>`;
+  const PV_BTN = `<button class="gp-btn gp-btn--blue gp-btn--pv" data-brand-preview><b>Brand Preview ${ARROW}</b><small>Compare colors and fonts</small></button>`;
   const head = (kicker, title, lede, cls = "") => `<header class="gp-head ${cls} gp-reveal">${kicker ? `<p class="gp-kicker">${kicker}</p>` : ""}<h2 class="gp-h2">${title}</h2>${lede ? `<p class="gp-lede">${lede}</p>` : ""}</header>`;
 
   /* ---------- Chapters ---------- */
   const CH = [];
-  CH.push({ id: "cover", label: "Introduction", group: "Introduction", render: cover });
+  CH.push({ id: "cover", label: "Overview", group: "Overview", render: cover });
   CH.push({ id: "foundation", label: "Brand Foundation", group: "01 Brand Foundation", render: foundation });
-  CH.push({ id: "colors", label: "Color Exploration", group: "02 Color Exploration", render: colors });
+  CH.push({ id: "colors", label: "Color Directions", group: "02 Color Exploration", render: colors });
   D.forEach((d) => CH.push({ id: "d-" + d.id, label: d.num + " " + d.name, group: "02 Color Exploration", sub: true, dir: d, render: () => direction(d) }));
   CH.push({ id: "applications", label: "Visual Applications", group: "03 Visual Applications", render: applications });
   CH.push({ id: "typography", label: "Typography Exploration", group: "04 Typography Exploration", render: typography });
-  CH.push({ id: "website", label: "Interactive Website Preview", group: "05 Interactive Website Preview", render: website });
+  CH.push({ id: "website", label: "Website Preview", group: "05 Website Preview", render: website });
   CH.push({ id: "feedback", label: "Client Feedback", group: "06 Client Feedback", render: feedback });
 
   // Overview dashboard: every direction and section one click away
@@ -161,12 +164,7 @@
 
   function foundation() {
     const cur = CURRENT.sw;
-    return `<section class="gp-band gp-band--dark gp-band--intro" data-tone="dark">
-      <img class="gp-band__img" src="${U("1604173413099-cd2b0493bb7c", 2400)}" alt="" loading="lazy">
-      <div class="gp-wrap gp-band__in">
-        ${head("01 &nbsp; The Foundation", "Evolution Without<br>Losing Identity", "The established blue identity provides a recognizable foundation. This exploration introduces additional tonal depth, accent colors and typography options for a cohesive system across property marketing, corporate materials and the website.")}
-      </div>
-    </section>
+    return `${band("Brand Foundation", "Evolution without losing identity. The established blue identity stays the anchor while color, tone and typography evolve around it.", "", `<img class="gp-band__img" src="${U("1604173413099-cd2b0493bb7c", 2400)}" alt="" loading="lazy">`)}
     <section class="gp-sec gp-sec--paper">
       <div class="gp-wrap gp-split">
         <div class="gp-reveal">
@@ -222,9 +220,7 @@
   }
 
   function colors() {
-    return `<section class="gp-band gp-band--dark" data-tone="dark">
-      <div class="gp-wrap gp-band__in">${head("02 &nbsp; Color Overview", "Nine Creative Directions", "Color establishes the tone before a single word is read. Each direction is a complete, independent system built on the same blue foundation. Open any direction to explore its palette, mood boards, applications and website.")}</div>
-    </section>
+    return `${band("Color Directions", "", PV_BTN)}
     <section class="gp-sec gp-sec--deep">
       <div class="gp-wrap"><div class="gp-tiles">${D.map((d) => `<a class="gp-tile gp-reveal" href="#d-${d.id}" style="--d-deep:${d.spec.p[0]};--d-acc:${d.spec.a[0]}">
         <span class="gp-tile__img"><img src="${photo(d.photo, 900)}" alt="" loading="lazy"></span>
@@ -258,18 +254,15 @@
         <p class="gp-dban__desc gp-rise">${d.desc}</p>
       </div>
     </section>
-    <nav class="gp-subnav" aria-label="${d.name} sections"><div class="gp-wrap">
-      ${[["palette", "Palette"], ["mood", "Mood Boards"], ["industry", "Industry Applications"], ["web", "Website"], ["brand", "Branding and Mockups"], ["preview", "Preview"], ["fb", "Feedback"]].filter(([k]) => k !== "mood" || moods.length).map(([k, l]) => `<button data-scroll="${k}-${d.id}">${l}</button>`).join("")}
-    </div></nav>
-    <section class="gp-sec gp-sec--dpaper gp-sec--first" id="palette-${d.id}">
+    ${moods.length ? `<section class="gp-sec gp-sec--ddeep gp-sec--mood gp-sec--first" id="mood-${d.id}" data-tone="dark"><div class="gp-wrap">
+      ${head("", "Mood Boards", "", "gp-head--row")}
+      ${gallery(moods)}</div></section>` : ""}
+    <section class="gp-sec gp-sec--dpaper${moods.length ? "" : " gp-sec--first"}" id="palette-${d.id}">
       <div class="gp-wrap">
-        ${head(`Working Color System <span>|</span> ${d.sys}`, "Complete Color Palette", "Select a swatch to copy its hex value.", "gp-head--row")}
+        ${head(d.sys, "Color Palette", "Select a swatch to copy its color code.", "gp-head--row")}
         <div class="gp-groups gp-reveal">${groups.map(([g, list]) => `<div class="gp-group gp-group--${g.toLowerCase()}" style="--n:${list.length}"><p class="gp-group__h">${g}</p><div class="gp-group__sw">${list.map((c) => swatchCard(d, c, g)).join("")}</div></div>`).join("")}</div>
       </div>
     </section>
-    ${moods.length ? `<section class="gp-sec gp-sec--ddeep gp-sec--mood" id="mood-${d.id}" data-tone="dark"><div class="gp-wrap">
-      ${head("Creative References", "Mood Boards", "Select any board to enlarge it.", "gp-head--row")}
-      ${gallery(moods)}</div></section>` : ""}
     <section class="gp-sec gp-sec--dpaper gp-sec--use" id="usage-${d.id}"><div class="gp-wrap">
         <div class="gp-usage gp-reveal">
           <div><p class="gp-kicker">Primary Colors</p><p>Use these colors for dominant design elements, website interfaces, headlines, key messaging and prominent brand applications.</p></div>
@@ -284,36 +277,22 @@
         <blockquote class="gp-principle gp-reveal"><p class="gp-kicker">Application Principle</p><p>${d.rule}</p></blockquote>
     </div></section>
     <section class="gp-sec" id="industry-${d.id}"><div class="gp-wrap">
-      ${head("Commercial Real Estate", "Industry Applications", "Figures come from Guggenheim listing materials.", "gp-head--row")}
+      ${head("", "Commercial Real Estate Applications", "Figures come from Guggenheim listing materials.", "gp-head--row")}
       ${gallery(industry)}</div></section>
     <section class="gp-sec gp-sec--dmist" id="web-${d.id}"><div class="gp-wrap">
-      ${head("Digital", "Website Applications", "", "gp-head--row")}
+      ${head("", "Website", "", "gp-head--row")}
       ${gallery(web)}
-      <div class="gp-inline-cta gp-reveal"><a class="gp-btn gp-btn--dir" href="#website" data-preset="${d.id}">Preview the Website in ${d.name} ${ARROW}</a></div>
+      <div class="gp-inline-cta gp-reveal gp-btns"><button class="gp-btn gp-btn--blue" data-site="${d.id}">Preview Website ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" data-brand-preview="${d.id}">Brand Preview</button></div>
     </div></section>
     <section class="gp-sec" id="brand-${d.id}"><div class="gp-wrap">
-      ${head("Corporate Branding", "Branding and Marketing Mockups", "Select any image to enlarge it.", "gp-head--row")}
+      ${head("", "Branding and Marketing Mockups", "", "gp-head--row")}
       ${gallery(brand)}</div></section>
-    <section class="gp-sec gp-sec--ddeep" id="preview-${d.id}" data-tone="dark"><div class="gp-wrap gp-split gp-split--center">
-      <div class="gp-reveal"><p class="gp-kicker">Interactive Preview</p><h3 class="gp-h3">See ${d.name} live.</h3><p class="gp-body">Open the full website or the live brand applications in this direction, with any of the three typography systems.</p></div>
-      <div class="gp-preview gp-reveal" data-dir="${d.id}">
-        <div class="gp-pills" role="group" aria-label="Typography">${TYPES.map((t, i) => `<button data-type="${t.id}" aria-pressed="${i === 0}">${t.num} ${t.name}</button>`).join("")}</div>
-        <div class="gp-btns"><button class="gp-btn gp-btn--dir" data-launch="site">Launch the Website ${ARROW}</button><button class="gp-btn gp-btn--ghost" data-launch="studio">Live Brand Applications</button></div>
-      </div></div></section>
-    <section class="gp-sec gp-sec--dpaper" id="fb-${d.id}"><div class="gp-wrap gp-split gp-split--center">
-      <div class="gp-reveal"><p class="gp-kicker">Your Feedback</p><h3 class="gp-h3">How does ${d.name} feel for Guggenheim?</h3><p class="gp-body">Your response is saved in this browser and gathered on the Client Feedback page, where you can send everything at once.</p></div>
-      <div class="gp-dirfb gp-reveal" data-dir="${d.id}">
-        <div class="gp-rate" role="group" aria-label="Rate ${d.name}">${[["preferred", "Preferred"], ["consider", "Consider"], ["no", "Not for Us"]].map(([v, l]) => `<button data-rate="${v}" aria-pressed="${fb.rate === v}">${l}</button>`).join("")}</div>
-        <label class="gp-field"><span>Notes on this direction (optional)</span><textarea rows="3" data-note placeholder="What works, what you would change">${fb.note ? fb.note.replace(/</g, "&lt;") : ""}</textarea></label>
-      </div></div></section>
     ${nextBlock("d-" + d.id)}
     </div>`;
   }
 
   function applications() {
-    return `<section class="gp-band gp-band--dark" data-tone="dark">
-      <div class="gp-wrap gp-band__in">${head("03 &nbsp; Visual Applications", "The System in Use", "Brochures, signage, site plans, maps, website, stationery, apparel and corporate collateral across all nine directions. Choose a direction and an application type, then open any image to inspect it closely.")}</div>
-    </section>
+    return `${band("Visual Applications", "", PV_BTN)}
     <section class="gp-sec">
       <div class="gp-wrap">
         <div class="gp-filters gp-reveal">
@@ -329,11 +308,7 @@
         <div id="apGrid"></div>
       </div>
     </section>
-    <section class="gp-sec gp-sec--deep" data-tone="dark"><div class="gp-wrap gp-split gp-split--center">
-      <div class="gp-reveal"><p class="gp-kicker">Live Brand Applications</p><h3 class="gp-h3">Every layout, in any color and type combination.</h3><p class="gp-body">Business cards, brochures, the site plan, trade area map, marketing graphic, leasing sign, presentation cover and stationery, re-rendered live from the same design tokens as the website.</p></div>
-      <div class="gp-preview gp-reveal" data-dir="tonal-blues"><div class="gp-btns"><button class="gp-btn gp-btn--light" data-launch="studio">Open the Live Studio ${ARROW}</button></div></div>
-    </div></section>
-    ${nextBlock("applications")}`;
+    `;
   }
 
   function renderApps() {
@@ -359,33 +334,24 @@
       </div>
       <div class="gp-type__aa" aria-hidden="true"><span class="t-aa1">Aa</span><span class="t-aa2">Aa</span></div>
       <p class="gp-body">${t.use}</p>
-      <a class="gp-link" href="#website" data-preset-type="${t.id}">Preview the Website in This System ${ARROW}</a>
+      <button class="gp-btn gp-btn--blue" data-site-type="${t.id}">Preview Website ${ARROW}</button>
     </article>`;
-    return `<section class="gp-band gp-band--dark" data-tone="dark">
-      <div class="gp-wrap gp-band__in">${head("04 &nbsp; Typography Exploration", "Three Systems. One Coherent Identity.", "A consistent hierarchy supports expressive headlines, readable property descriptions, clear numerical data and functional interfaces. Each system is calibrated around its own typefaces.")}</div>
-    </section>
+    return `${band("Typography Exploration", "", `<button class="gp-btn gp-btn--blue" data-frame="typography">See Typography Comparison ${ARROW}</button>`)}
     <section class="gp-sec gp-sec--paper"><div class="gp-wrap"><div class="gp-types">${TYPES.map(spec).join("")}</div></div></section>
-    <section class="gp-sec gp-sec--deep" data-tone="dark"><div class="gp-wrap gp-split gp-split--center">
-      <div class="gp-reveal"><p class="gp-kicker">Typography Comparison</p><h3 class="gp-h3">Compare identical content before selecting a preferred system.</h3><p class="gp-body">The comparison page sets the same hero headline, section heading, body copy, navigation, buttons, property card, square footage, pricing, labels and captions in all three systems, side by side.</p></div>
-      <div class="gp-btns gp-reveal"><button class="gp-btn gp-btn--light" data-frame="typography">Open the Typography Comparison ${ARROW}</button></div>
-    </div></section>
-    ${nextBlock("typography")}`;
+    `;
   }
 
   function website() {
     const all = [...D, CURRENT];
-    return `<section class="gp-band gp-band--dark" data-tone="dark">
-      <div class="gp-wrap gp-band__in">${head("05 &nbsp; Website Direction", "A Property-First Digital Experience", "An interactive prototype for discussion. Choose any color direction and typography system, then explore the website exactly as visitors would.")}</div>
-    </section>
+    return `${band("Website Preview")}
     <section class="gp-sec">
       <div class="gp-wrap">
         <div class="gp-launch gp-reveal" id="wsLaunch">
-          <div><p class="gp-kicker">Color Direction</p><div class="gp-filter gp-filter--sw" role="group" aria-label="Color direction" id="wsDir">${all.map((d, i) => `<button data-dir="${d.id}" aria-pressed="${i === 0}" title="${d.name}">${strip(d.sw.slice(0, 5))}<span>${d.num ? d.num + " " : ""}${d.name}</span></button>`).join("")}</div></div>
-          <div><p class="gp-kicker">Typography</p><div class="gp-pills" role="group" aria-label="Typography" id="wsType">${TYPES.map((t, i) => `<button data-type="${t.id}" aria-pressed="${i === 0}">${t.num} ${t.name}</button>`).join("")}</div></div>
-          <div class="gp-btns"><a class="gp-btn" id="wsGo" target="_blank" rel="noopener">Launch the Website ${ARROW}</a><button class="gp-btn gp-btn--ghost-dk" id="wsStudio">Live Brand Applications</button></div>
+          <div><p class="gp-ctl-lab">1. Choose a Color Direction</p><div class="gp-filter gp-filter--sw" role="group" aria-label="Color direction" id="wsDir">${all.map((d, i) => `<button data-dir="${d.id}" aria-pressed="${i === 0}" title="${d.name}">${strip(d.sw.slice(0, 5))}<span>${d.num ? d.num + " " : ""}${d.name}</span></button>`).join("")}</div></div>
+          <div><p class="gp-ctl-lab">2. Choose Fonts</p><div class="gp-pills" role="group" aria-label="Typography" id="wsType">${TYPES.map((t, i) => `<button data-type="${t.id}" aria-pressed="${i === 0}">${t.num} ${t.name}</button>`).join("")}</div></div>
+          <div class="gp-btns"><a class="gp-btn gp-btn--blue" id="wsGo" target="_blank" rel="noopener">Preview Website ${ARROW}</a><button class="gp-btn gp-btn--ghost-dk" id="wsStudio">Brand Preview</button></div>
         </div>
         <div class="gp-device gp-reveal"><div class="gp-device__bar"><i></i><i></i><i></i><span id="wsUrl"></span></div><iframe id="wsFrame" title="Website preview" loading="lazy"></iframe></div>
-        <ul class="gp-priorities gp-reveal"><li>Intuitive property discovery</li><li>Interactive map search</li><li>Broker profiles and listings</li><li>Clear property information</li><li>Responsive navigation</li><li>Independent color and type previews</li></ul>
       </div>
     </section>
     ${nextBlock("website")}`;
@@ -393,9 +359,7 @@
 
   function feedback() {
     const st = store.get("fb", {});
-    return `<section class="gp-band gp-band--dark" data-tone="dark">
-      <div class="gp-wrap gp-band__in">${head("06 &nbsp; Client Selection", "Share Your Preferences", "Mark the color directions you prefer, choose a typography system and add any comments. When you are ready, send everything in one email.")}</div>
-    </section>
+    return `${band("Client Feedback")}
     <section class="gp-sec gp-sec--paper"><div class="gp-wrap gp-fb">
       <div class="gp-fb__block gp-reveal"><p class="gp-kicker">01 &nbsp; Color Directions</p>
         <div class="gp-fb__dirs" id="fbDirs">${D.map((d) => `<div class="gp-fb__dir" data-dir="${d.id}">${strip(d.sw)}<a href="#d-${d.id}"><b>${d.num}</b> ${d.name}</a>
@@ -410,8 +374,9 @@
       </div>
       <div class="gp-fb__block gp-fb__send gp-reveal">
         <div class="gp-fb__summary" id="fbSummary"></div>
-        <div class="gp-btns"><button class="gp-btn" id="fbEmail">Email Feedback ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" id="fbCopy">Copy Feedback</button><button class="gp-btn gp-btn--ghost-dk" id="fbSave">Download as Text</button></div>
-        <p class="gp-note">Your selections are kept in this browser only. Email Feedback opens your email app with everything filled in; nothing is sent until you send that email.</p>
+        <div class="gp-btns"><button class="gp-btn gp-btn--blue" id="fbEmail">Send by Email ${ARROW}</button><button class="gp-btn gp-btn--ghost-dk" id="fbCopy">Copy Feedback</button><button class="gp-btn gp-btn--ghost-dk" id="fbSave">Download Feedback</button></div>
+        <p class="gp-fb__state" id="fbState"><i aria-hidden="true"></i><span>Saved on this device. Not sent yet.</span></p>
+        <p class="gp-note">Send by Email opens your email app with everything filled in. Your feedback is submitted only when you send that email.</p>
       </div>
     </div></section>
     <section class="gp-sec"><div class="gp-wrap">
@@ -426,12 +391,13 @@
     <section class="gp-hero gp-hero--end" data-tone="dark">
       <img class="gp-hero__img" src="${U("1585231645197-67fdd27fcf21", 2200)}" alt="" loading="lazy"><div class="gp-hero__veil"></div>
       <div class="gp-hero__in gp-wrap"><p class="gp-kicker">Guggenheim Commercial Real Estate Group</p><h2 class="gp-h1 gp-h1--end"><span>Honor the Legacy.</span><span>Elevate the Experience.</span></h2>
-      <div class="gp-btns"><a class="gp-btn gp-btn--light" href="#cover">Return to the Overview</a><button class="gp-btn gp-btn--ghost" data-open-menu>Open Navigation</button></div>
+      <div class="gp-btns"><a class="gp-btn gp-btn--light" href="#cover">Back to Overview</a></div>
       <p class="gp-credits">Photography: Guggenheim listing photography; supplied architectural stock; Unsplash (Kenrick Baksh, Ryunosuke Kikuno, Gary Ellis, Étienne Beauregard-Riverin, DJ Johnson, Mark Tryapichnikov, Tasha Kostyuk, the blowup). Mood boards include third-party creative references for inspiration only. Prepared by Roth Integrated Marketing, December 2026.</p></div>
     </section>`;
   }
 
-  function nextBlock(id) {
+  function nextBlock(id) { return ""; }
+  function nextBlockOld(id) {
     const i = CH.findIndex((c) => c.id === id), n = CH[i + 1];
     if (!n) return "";
     const d = n.dir;
@@ -445,7 +411,7 @@
     let html = "", g = "";
     CH.forEach((c) => {
       if (c.group !== g) { if (g) html += "</ul></div>"; g = c.group; html += `<div class="gp-menu__g"><p>${g}</p><ul>`; }
-      html += `<li${c.sub ? ' class="sub"' : ""}><a href="#${c.id}">${c.dir ? strip(c.dir.sw) : ""}${c.sub ? c.label : (c.id === "colors" ? "Overview of the Nine Directions" : c.label)}</a></li>`;
+      html += `<li${c.sub ? ' class="sub"' : ""}><a href="#${c.id}">${c.dir ? strip(c.dir.sw) : ""}${c.sub ? c.label : (c.id === "colors" ? "All Nine Directions" : c.label)}</a></li>`;
     });
     return html + "</ul></div>";
   })();
@@ -468,30 +434,32 @@
       document.body.classList.toggle("is-home", c.id === "cover");
       $$("#gpMenuList a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + c.id));
       document.title = (c.id === "cover" ? "" : c.label + " · ") + "Guggenheim · Brand Color & Typography Exploration";
-      // labeled previous/next: directions cycle through the nine directions, other pages step through the sections
+      // previous/next: directions cycle through the nine directions, other pages step through the sections
       const ds = CH.filter((x) => x.dir), k = ds.indexOf(c);
       stepT = c.dir ? [ds[(k + ds.length - 1) % ds.length], ds[(k + 1) % ds.length]] : [CH[i - 1], CH[i + 1]];
       const kind = c.dir ? "Direction" : "Section";
       [["#gpPrev", stepT[0], "Previous"], ["#gpNext", stepT[1], "Next"]].forEach(([sel, t, w]) => {
-        const b = $(sel); b.disabled = !t || t.id === "cover";
-        $("b", b).textContent = `${w} ${kind}`;
-        $("small", b).textContent = t && t.id !== "cover" ? (t.dir ? t.dir.num + " " + t.dir.name : t.label) : "";
-        b.setAttribute("aria-label", t && t.id !== "cover" ? `${w} ${kind.toLowerCase()}: ${t.label}` : `${w} ${kind.toLowerCase()}`);
+        const b = $(sel); b.disabled = !t; $("b", b).textContent = `${w} ${kind}`;
+        b.setAttribute("aria-label", t ? `${w} ${kind.toLowerCase()}: ${t.label}` : `${w} ${kind.toLowerCase()}`);
       });
+      // page bar: page name, and section links on direction pages
+      const sect = c.dir ? [["mood", "Mood Boards"], ["palette", "Palette"], ["usage", "Color Usage"], ["industry", "Applications"], ["web", "Website"], ["brand", "Branding"]].filter(([key]) => document.getElementById(key + "-" + c.dir.id)) : [];
+      $("#gpPbarLinks").innerHTML = `<b class="gp-pbar__name">${c.dir ? `<span>${c.dir.num}</span> ${c.dir.name}` : c.label}</b>${sect.map(([key, l]) => `<button data-scroll="${key}-${c.dir.id}">${l}</button>`).join("")}`;
       if (c.id === "applications" && !$("#apGrid").innerHTML) renderApps();
       if (c.id === "website") syncSite(true);
       if (c.id === "feedback") syncFeedback();
+      lastDir = c.dir ? c.dir.id : lastDir;
       if (!opts.noFocus) main.focus({ preventScroll: true });
     }
     if (sub) { const t = document.getElementById(sub + "-" + (c.dir ? c.dir.id : "")); if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth" }), 60); }
   }
-  let stepT = [];
-  const step = (n) => { const t = stepT[n < 0 ? 0 : 1]; if (t && t.id !== "cover") location.hash = t.id; };
+  let stepT = [], lastDir = "";
+  const step = (n) => { const t = stepT[n < 0 ? 0 : 1]; if (t) location.hash = t.id; };
   window.addEventListener("hashchange", () => go(location.hash));
   $("#gpPrev").addEventListener("click", () => step(-1));
   $("#gpNext").addEventListener("click", () => step(1));
   document.addEventListener("keydown", (e) => {
-    if (!$("#gpLb").hidden || !$("#gpOv").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (!$("#gpLb").hidden || !$("#gpOv").hidden || !$("#gpFbm").hidden || !$("#gpMenu").hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight" || e.key === "PageDown" && e.altKey) step(1);
     if (e.key === "ArrowLeft") step(-1);
   });
@@ -535,20 +503,31 @@
     if (pt) { const b = $(`#wsType [data-type="${pt.dataset.presetType}"]`); if (b) press(b); }
     const pill = e.target.closest(".gp-pills button, .gp-filter button");
     if (pill) { press(pill); if (pill.closest("#apDir, #apCat")) renderApps(); if (pill.closest("#wsDir, #wsType")) syncSite(); return; }
+    const st = e.target.closest("[data-site]");
+    if (st) { window.open(siteURL(st.dataset.site, siteSel().type), "_blank", "noopener"); return; }
+    const stt = e.target.closest("[data-site-type]");
+    if (stt) { window.open(siteURL(siteSel().theme, stt.dataset.siteType), "_blank", "noopener"); return; }
+    const bp = e.target.closest("[data-brand-preview], #gpBrandPv");
+    if (bp) { brandPreview(bp.dataset.brandPreview); return; }
     const la = e.target.closest("[data-launch]");
     if (la) {
       const box = la.closest(".gp-preview"); const theme = box.dataset.dir; const type = $(".gp-pills [aria-pressed=true]", box)?.dataset.type || "precision";
       const name = (dirOf(theme) || CURRENT).name, tn = TYPES.find((t) => t.id === type).name;
       if (la.dataset.launch === "site") window.open(siteURL(theme, type), "_blank", "noopener");
-      else openFrame(`Live Brand Applications · ${name} · ${tn}`, studioURL(theme, type));
+      else openFrame(`Brand Preview · ${name} · ${tn}`, studioURL(theme, type));
       return;
     }
     const fr = e.target.closest("[data-frame='typography']");
     if (fr) { openFrame("Typography Comparison", SITE + "typography.html?intro=0"); return; }
-    if (e.target.closest("#wsStudio")) { const { theme, type } = siteSel(); openFrame(`Live Brand Applications · ${(dirOf(theme) || CURRENT).name}`, studioURL(theme, type)); return; }
+    if (e.target.closest("#wsStudio")) { const { theme, type } = siteSel(); openFrame("Brand Preview · Compare Colors and Fonts", studioURL(theme, type)); return; }
     const z = e.target.closest(".gp-zoom");
     if (z) lbOpen(z.dataset.g, +z.dataset.i);
   });
+  // Brand Preview: the live applications studio, opened in the direction being viewed
+  function brandPreview(theme) {
+    const t = theme || (CH.find((x) => x.id === cur) || {}).dir?.id || lastDir || siteSel().theme;
+    openFrame("Brand Preview · Compare Colors and Fonts", studioURL(t, siteSel().type));
+  }
   function press(b) { $$("button", b.parentElement).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
 
   /* ---------- Website launcher ---------- */
@@ -576,7 +555,7 @@
   });
   document.addEventListener("change", (e) => { if (e.target.matches("[name=fbType]")) { saveFb(); summary(); } });
   function saveFb() { store.set("fb", { type: ($("[name=fbType]:checked") || {}).value || "", note: $("#fbNote").value, name: $("#fbName").value }); }
-  function syncFeedback() { const all = dirFb(); $$("#fbDirs [data-dir]").forEach((row) => $$("[data-rate]", row).forEach((b) => b.setAttribute("aria-pressed", String((all[row.dataset.dir] || {}).rate === b.dataset.rate)))); summary(); }
+  function syncFeedback() { const fb = store.get("fb", {}); if ($("#fbNote")) { $("#fbNote").value = fb.note || ""; $("#fbName").value = fb.name || ""; $$("[name=fbType]").forEach((r) => (r.checked = r.value === fb.type)); } const all = dirFb(); $$("#fbDirs [data-dir]").forEach((row) => $$("[data-rate]", row).forEach((b) => b.setAttribute("aria-pressed", String((all[row.dataset.dir] || {}).rate === b.dataset.rate)))); summary(); }
   function text() {
     const all = dirFb(), fb = store.get("fb", {});
     const by = (v) => D.filter((d) => (all[d.id] || {}).rate === v).map((d) => `${d.num} ${d.name}`);
@@ -603,7 +582,8 @@
     if (e.target.closest("#fbEmail")) {
       saveFb(); const body = text();
       location.href = `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent("Guggenheim brand exploration feedback")}&body=${encodeURIComponent(body)}`;
-      toast("Opening your email app. Send the email to share your feedback.");
+      toast("Opening your email app. Your feedback is submitted when you send that email.");
+      $("#fbState span").textContent = "Email drafted in your email app. Submitted only once you send it there.";
     }
     if (e.target.closest("#fbCopy")) { saveFb(); const ok = await copyText(text()); toast(ok ? "Feedback copied. Paste it into an email or message." : "Copy is not available in this browser. Use Download as Text."); }
     if (e.target.closest("#fbSave")) {
@@ -612,6 +592,42 @@
       toast("Feedback downloaded as a text file.");
     }
   });
+
+  /* ---------- Feedback modal ---------- */
+  const fbm = $("#gpFbm"); let fbmLast = null;
+  const RATES = [["preferred", "Preferred"], ["consider", "Consider"], ["no", "Not for Us"]];
+  function fbmOpen() {
+    const c = CH.find((x) => x.id === cur) || {}, d = c.dir, all = dirFb();
+    if (d) {
+      const f = all[d.id] || {};
+      $("#gpFbmTitle").textContent = `Feedback: ${d.num} ${d.name}`;
+      $("#gpFbmBody").innerHTML = `<div class="gp-fbm__dir" data-dir="${d.id}">${strip(d.sw)}
+        <p class="gp-fbm__q">How does ${d.name} feel for Guggenheim?</p>
+        <div class="gp-rate" role="group" aria-label="Rate ${d.name}">${RATES.map(([v, l]) => `<button data-rate="${v}" aria-pressed="${f.rate === v}">${l}</button>`).join("")}</div>
+        <label class="gp-field"><span>Notes on this direction (optional)</span><textarea rows="4" data-note placeholder="What works, what you would change">${f.note ? f.note.replace(/</g, "&lt;") : ""}</textarea></label></div>`;
+    } else {
+      const fb = store.get("fb", {});
+      $("#gpFbmTitle").textContent = "Give Feedback";
+      $("#gpFbmBody").innerHTML = `<p class="gp-fbm__q">Color directions</p>
+        <div class="gp-fb__dirs gp-fbm__dirs">${D.map((x) => `<div class="gp-fb__dir" data-dir="${x.id}">${strip(x.sw)}<span><b>${x.num}</b> ${x.name}</span>
+          <div class="gp-rate gp-rate--sm" role="group" aria-label="Rate ${x.name}">${RATES.map(([v, l]) => `<button data-rate="${v}" aria-pressed="${(all[x.id] || {}).rate === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+        <p class="gp-fbm__q">Typography</p>
+        <div class="gp-fb__types gp-fbm__types" role="radiogroup" aria-label="Preferred typography">${[...TYPES, { id: "undecided", num: "", name: "Undecided", faces: "Show me more combinations" }].map((t) => `<label class="gp-fb__type"><input type="radio" name="mfType" value="${t.id}"${fb.type === t.id ? " checked" : ""}><span><b>${t.num ? t.num + " " : ""}${t.name}</b><em>${t.faces}</em></span></label>`).join("")}</div>
+        <label class="gp-field"><span>Comments (optional)</span><textarea id="mfNote" rows="3">${(fb.note || "").replace(/</g, "&lt;")}</textarea></label>`;
+    }
+    fbmLast = document.activeElement; fbm.hidden = false; document.body.classList.add("is-lock");
+    $("#gpFbmClose").focus();
+  }
+  function fbmClose() { fbm.hidden = true; document.body.classList.remove("is-lock"); if (cur === "feedback") syncFeedback(); if (fbmLast) fbmLast.focus(); }
+  const fbmSave = () => { const fb = store.get("fb", {}); store.set("fb", { ...fb, type: ($("[name=mfType]:checked") || {}).value || fb.type || "", note: $("#mfNote") ? $("#mfNote").value : fb.note }); };
+  $("#gpFbBtn").addEventListener("click", fbmOpen);
+  $("#gpFbmClose").addEventListener("click", fbmClose);
+  $("#gpFbmDone").addEventListener("click", () => { toast("Feedback saved on this device. Not sent yet."); fbmClose(); });
+  $("#gpFbmReview").addEventListener("click", () => fbmClose());
+  fbm.addEventListener("click", (e) => { if (e.target === fbm) fbmClose(); });
+  fbm.addEventListener("input", (e) => { if (e.target.matches("#mfNote, [name=mfType]")) fbmSave(); });
+  fbm.addEventListener("change", (e) => { if (e.target.matches("[name=mfType]")) fbmSave(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !fbm.hidden) fbmClose(); });
 
   /* ---------- Lightbox ---------- */
   const lb = $("#gpLb"), lbImg = $("#gpLbImg"), lbStage = $("#gpLbStage");

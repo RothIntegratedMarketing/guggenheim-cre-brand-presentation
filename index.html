@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap">
-  <link rel="stylesheet" href="css/presentation.css?v=2">
+  <link rel="stylesheet" href="css/presentation.css?v=3">
 </head>
 <body>
   <a class="gp-skip" href="#gp-main">Skip to content</a>
@@ -21,8 +21,10 @@
     </a>
     <div class="gp-bar__now visually-hidden" id="gpNow" aria-live="polite"></div>
     <div class="gp-bar__nav">
-      <a class="gp-bar__home" href="#cover"><i aria-hidden="true"></i><span>Overview</span></a>
-      <button class="gp-bar__menu" id="gpMenuBtn" aria-expanded="false" aria-controls="gpMenu"><span>Navigation</span><i aria-hidden="true"></i></button>
+      <a class="gp-bar__home" href="#cover" aria-label="Overview"><i aria-hidden="true"></i><span>Overview</span></a>
+      <button class="gp-bar__menu" id="gpMenuBtn" aria-expanded="false" aria-controls="gpMenu" aria-label="Navigation"><span>Navigation</span><i aria-hidden="true"></i></button>
+      <button class="gp-bar__pv" id="gpBrandPv"><b><span class="gp-bw">Brand </span>Preview</b><small>Compare Colors &amp; Fonts</small></button>
+      <button class="gp-bar__fb" id="gpFbBtn"><span class="gp-l">Give Feedback</span><span class="gp-s" aria-hidden="true">Feedback</span></button>
     </div>
     <div class="gp-bar__progress" aria-hidden="true"><i id="gpProgress"></i></div>
   </header>
@@ -33,9 +35,14 @@
 
   <main id="gp-main" class="gp-main" tabindex="-1"></main>
 
-  <div class="gp-step" aria-label="Presentation navigation">
-    <button class="gp-step__btn gp-step__btn--prev" id="gpPrev"><span aria-hidden="true">&#8592;</span><span class="gp-step__t"><b>Previous</b><small></small></span></button>
-    <button class="gp-step__btn gp-step__btn--next" id="gpNext"><span class="gp-step__t"><b>Next</b><small></small></span><span aria-hidden="true">&#8594;</span></button>
+  <div class="gp-pbar" id="gpPbar">
+    <div class="gp-pbar__in">
+      <div class="gp-pbar__links" id="gpPbarLinks"></div>
+      <div class="gp-step" role="group" aria-label="Previous and next">
+        <button class="gp-step__btn gp-step__btn--prev" id="gpPrev"><span aria-hidden="true">&#8592;</span><b>Previous</b></button>
+        <button class="gp-step__btn gp-step__btn--next" id="gpNext"><b>Next</b><span aria-hidden="true">&#8594;</span></button>
+      </div>
+    </div>
   </div>
 
   <div class="gp-lb" id="gpLb" role="dialog" aria-modal="true" aria-label="Enlarged image" hidden>
@@ -57,9 +64,17 @@
     <iframe id="gpOvFrame" title="Preview" loading="lazy"></iframe>
   </div>
 
+  <div class="gp-fbm" id="gpFbm" role="dialog" aria-modal="true" aria-labelledby="gpFbmTitle" hidden>
+    <div class="gp-fbm__box">
+      <div class="gp-fbm__head"><h2 id="gpFbmTitle">Give Feedback</h2><button class="gp-fbm__x" id="gpFbmClose" aria-label="Close">&#10005;</button></div>
+      <div class="gp-fbm__body" id="gpFbmBody"></div>
+      <div class="gp-fbm__foot"><p class="gp-fbm__status"><i aria-hidden="true"></i>Saved on this device. Not sent yet.</p><div class="gp-btns"><a class="gp-btn gp-btn--ghost-dk" href="#feedback" id="gpFbmReview">Review and Send</a><button class="gp-btn gp-btn--blue" id="gpFbmDone">Done</button></div></div>
+    </div>
+  </div>
+
   <div class="gp-toast" id="gpToast" role="status" aria-live="polite"></div>
 
-  <script src="js/presentation-data.js?v=2"></script>
-  <script src="js/presentation.js?v=2"></script>
+  <script src="js/presentation-data.js?v=3"></script>
+  <script src="js/presentation.js?v=3"></script>
 </body>
 </html>
