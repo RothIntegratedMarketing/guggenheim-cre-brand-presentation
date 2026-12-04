@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guggenheim · Brand Color &amp; Typography Exploration</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Guggenheim Commercial Real Estate Group brand color and typography exploration, prepared by Roth Integrated Marketing.">
+  <link rel="icon" href="assets/brand/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap">
+  <link rel="stylesheet" href="css/presentation.css?v=1">
+</head>
+<body>
+  <a class="gp-skip" href="#gp-main">Skip to content</a>
+  <header class="gp-bar" id="gpBar">
+    <a class="gp-bar__logo" href="#cover" aria-label="Guggenheim Commercial Real Estate Group, presentation start">
+      <img class="gp-logo gp-logo--rev" src="assets/brand/hires-horizontal-reversed.png" alt="Guggenheim Commercial Real Estate Group" width="1200" height="300">
+      <img class="gp-logo gp-logo--pos" src="assets/brand/hires-horizontal-positive.png" alt="" width="1200" height="300" aria-hidden="true">
+    </a>
+    <div class="gp-bar__now" id="gpNow" aria-live="polite"></div>
+    <button class="gp-bar__menu" id="gpMenuBtn" aria-expanded="false" aria-controls="gpMenu"><span>Contents</span><i aria-hidden="true"></i></button>
+    <div class="gp-bar__progress" aria-hidden="true"><i id="gpProgress"></i></div>
+  </header>
+
+  <nav class="gp-menu" id="gpMenu" aria-label="Presentation contents" hidden>
+    <div class="gp-menu__inner" id="gpMenuList"></div>
+  </nav>
+
+  <main id="gp-main" class="gp-main" tabindex="-1"></main>
+
+  <div class="gp-step" aria-label="Presentation navigation">
+    <button class="gp-step__btn" id="gpPrev" aria-label="Previous section">&#8592;</button>
+    <button class="gp-step__btn" id="gpNext" aria-label="Next section">&#8594;</button>
+  </div>
+
+  <div class="gp-lb" id="gpLb" role="dialog" aria-modal="true" aria-label="Enlarged image" hidden>
+    <div class="gp-lb__stage" id="gpLbStage"><img id="gpLbImg" alt=""></div>
+    <div class="gp-lb__bar">
+      <div class="gp-lb__cap"><b id="gpLbTitle"></b><span id="gpLbMeta"></span></div>
+      <div class="gp-lb__ctl">
+        <button id="gpLbZoom" aria-label="Zoom in">Zoom</button>
+        <button id="gpLbPrev" aria-label="Previous image">&#8592;</button>
+        <span id="gpLbCount"></span>
+        <button id="gpLbNext" aria-label="Next image">&#8594;</button>
+        <button id="gpLbClose" aria-label="Close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gp-ov" id="gpOv" role="dialog" aria-modal="true" aria-label="Preview" hidden>
+    <div class="gp-ov__bar"><b id="gpOvTitle"></b><a id="gpOvOpen" target="_blank" rel="noopener">Open in a New Window</a><button id="gpOvClose">Close</button></div>
+    <iframe id="gpOvFrame" title="Preview" loading="lazy"></iframe>
+  </div>
+
+  <div class="gp-toast" id="gpToast" role="status" aria-live="polite"></div>
+
+  <script src="js/presentation-data.js?v=1"></script>
+  <script src="js/presentation.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guggenheim · Live Brand Applications</title>
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Live application studio for the brand presentation. Built on the client presentation engine
+       (present.html + js/brand.js, unchanged); this page only loads the approved Revision 16 faces
+       and lists the color directions in the presentation's order. -->
+  <link rel="icon" href="assets/brand/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <style>
+    /* Revision 16: Contemporary Modernism body face is Source Sans 3 */
+    [data-type="modern"] { --font-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; }
+    body.pv { background: #EEF0F3; }
+    .pv-top { padding-top: 16px; }
+  </style>
+</head>
+<body class="pv">
+  <header class="pv-top">
+    <img class="pv-logo" src="assets/brand/hires-horizontal-positive.png" alt="Guggenheim Commercial Real Estate Group">
+    <div class="pv-ctl">
+      <div class="pv-lab">Color direction <b id="pvColorName"></b></div>
+      <div class="pv-color" id="pvColor" role="group" aria-label="Color direction"></div>
+    </div>
+    <div class="pv-ctl">
+      <div class="pv-lab">Typography</div>
+      <div class="pv-type" id="pvType" role="group" aria-label="Typography"></div>
+    </div>
+  </header>
+  <main class="pv-stage" id="pvStage"></main>
+  <footer class="pv-foot">
+    <button class="pv-arrow" id="pvPrev" aria-label="Previous">&#8592;</button>
+    <div class="pv-now"><span id="pvCount"></span><b id="pvSlideName"></b></div>
+    <nav class="pv-index" id="pvIndex" aria-label="Applications"></nav>
+    <button class="pv-arrow" id="pvNext" aria-label="Next">&#8594;</button>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    /* Presentation order (Canva deck, Dec 3 2026): 03 Atmospheric Indigo, 04 Midnight Blue & Indigo */
+    (function () {
+      var order = ["tonal-blues", "slate", "atmos-indigo", "indigo", "blue-gold", "copper", "brick", "teal", "editorial", ""];
+      GCRE.themes.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
+    })();
+  </script>
+  <script src="js/apps-siteplan.js"></script>
+  <script src="js/apps-tradearea.js"></script>
+  <script src="js/brand.js"></script>
+</body>
+</html>
